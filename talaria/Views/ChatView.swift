@@ -276,6 +276,7 @@ struct ChatView: View {
             }
         } else if chat.isRunning {
             Button { Task { await submitWhileRunning(.queue) } } label: { sendGlyph(enabled: true) }
+                .keyboardShortcut(.return, modifiers: .command)
                 .contextMenu {
                     Button { Task { await submitWhileRunning(.queue) } } label: { Label("Queue after this turn", systemImage: "text.append") }
                     Button { Task { await submitWhileRunning(.steer) } } label: { Label("Steer the running turn", systemImage: "arrow.turn.down.right") }
@@ -285,7 +286,9 @@ struct ChatView: View {
                 }
         } else {
             let enabled = hasDraft && model.gateway.isConnected
+            // Hardware keyboard: Return adds a line in the composer, Cmd-Return sends.
             Button { Task { await sendDraft() } } label: { sendGlyph(enabled: enabled) }
+                .keyboardShortcut(.return, modifiers: .command)
                 .disabled(!enabled)
         }
     }
