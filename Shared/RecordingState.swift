@@ -3,7 +3,7 @@ import WidgetKit
 
 /// Names shared by the app and its widget extension.
 nonisolated enum RecordingShared {
-    static let appGroup = "group.com.sainaney.talaria"
+    static let appGroup = "group.com.sainaney.talaria.shared"
     static let widgetKind = "TalariaRecorder"
     static let controlKind = "TalariaRecordControl"
     static let stateKey = "recording.state"
