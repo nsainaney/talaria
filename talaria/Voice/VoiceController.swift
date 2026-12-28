@@ -1,5 +1,7 @@
 import AVFoundation
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
+#endif
 import Foundation
 import Observation
 import os
@@ -50,7 +52,9 @@ final class VoiceController: VoiceChatCommands {
     var isVoiceChatActive: Bool { isActive }
 
     private let recognizer = SpeechRecognizer()
+    #if !targetEnvironment(macCatalyst)
     @ObservationIgnored private var activity: Activity<VoiceChatActivityAttributes>?
+    #endif
     @ObservationIgnored private var startedAt: Date?
     private static let log = Logger(subsystem: "com.sainaney.talaria", category: "voice")
     private let speaker = HermesSpeaker()
@@ -222,11 +226,14 @@ final class VoiceController: VoiceChatCommands {
     private func publish() {
         let s = shared
         s.save()
+        #if !targetEnvironment(macCatalyst)
         if let activity {
             Task { await activity.update(ActivityContent(state: .init(phase: s.phase, title: s.title), staleDate: nil)) }
         }
+        #endif
     }
 
+    #if !targetEnvironment(macCatalyst)
     private func startActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         for old in Activity<VoiceChatActivityAttributes>.activities {
@@ -245,6 +252,10 @@ final class VoiceController: VoiceChatCommands {
         self.activity = nil
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
     }
+    #else
+    private func startActivity() {}
+    private func endActivity() {}
+    #endif
 
     // MARK: Listening
 

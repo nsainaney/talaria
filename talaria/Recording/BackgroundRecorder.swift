@@ -1,4 +1,6 @@
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
+#endif
 import AVFoundation
 import Foundation
 import Observation
@@ -26,7 +28,9 @@ final class BackgroundRecorder: RecordingCommands {
     @ObservationIgnored private var accumulated: TimeInterval = 0
     @ObservationIgnored private var runningSince: Date?
     @ObservationIgnored private var resumeAttempts: Task<Void, Never>?
+    #if !targetEnvironment(macCatalyst)
     @ObservationIgnored private var activity: Activity<RecordingActivityAttributes>?
+    #endif
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     enum Error: LocalizedError {
@@ -56,7 +60,9 @@ final class BackgroundRecorder: RecordingCommands {
     /// Call once at launch: reconcile with what happened while the app was not running.
     func prepare() {
         _ = SpeakrUploader.shared // adopt background transfers that finished meanwhile
+        #if !targetEnvironment(macCatalyst)
         activity = Activity<RecordingActivityAttributes>.activities.first
+        #endif
         var s = state
         s.micGranted = AVAudioApplication.shared.recordPermission == .granted
         s.speakrConfigured = speakr != nil
@@ -99,7 +105,7 @@ final class BackgroundRecorder: RecordingCommands {
             log.error("background start refused: \(e.localizedDescription, privacy: .public) [\(e.code)]")
             throw RecordingStartError.needsForeground(Error.audioSession(e).localizedDescription)
         } catch {
-            log.error("start failed: \(error.localizedDescription, privacy: .public) [\((error as NSError).domain, privacy: .public) \((error as NSError).code)] app state \(UIApplication.shared.applicationState.rawValue) activities \(Activity<RecordingActivityAttributes>.activities.count)")
+            log.error("start failed: \(error.localizedDescription, privacy: .public) [\((error as NSError).domain, privacy: .public) \((error as NSError).code)] app state \(UIApplication.shared.applicationState.rawValue)")
             update { $0.phase = .startFailed; $0.timerStart = nil; $0.message = error.localizedDescription }
             throw error
         }
@@ -337,6 +343,7 @@ final class BackgroundRecorder: RecordingCommands {
 
     // MARK: Live Activity
 
+    #if !targetEnvironment(macCatalyst)
     private var content: RecordingActivityAttributes.ContentState {
         .init(phase: state.phase, timerStart: state.timerStart, recorded: state.recorded,
               interrupted: state.interrupted, message: state.message)
@@ -372,6 +379,11 @@ final class BackgroundRecorder: RecordingCommands {
                                dismissalPolicy: seconds > 0 ? .after(.now + seconds) : .immediate)
         }
     }
+    #else
+    private func startActivity() {}
+    private func updateActivity() {}
+    private func endActivity(after seconds: TimeInterval) {}
+    #endif
 
     private static func fileName() -> String {
         let f = DateFormatter()

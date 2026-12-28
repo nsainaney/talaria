@@ -1,3 +1,5 @@
+// Live Activities exist on iPhone and iPad only.
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
 import Foundation
 
@@ -13,3 +15,4 @@ nonisolated struct RecordingActivityAttributes: ActivityAttributes {
 
     var startedAt: Date
 }
+#endif

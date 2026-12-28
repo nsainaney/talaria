@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var path = NavigationPath()
     @State private var showSettings = false
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     private let recorder = BackgroundRecorder.shared
 
     var body: some View {
@@ -24,7 +25,7 @@ struct RootView: View {
                 }
         }
         .tint(Theme.accent)
-        .sheet(isPresented: $showSettings, onDismiss: { Task { await model.connect() } }) { SettingsView() }
+        .sheet(isPresented: $showSettings, onDismiss: { Task { await model.connect() } }) { SettingsView { showSettings = false } }
         .sheet(item: approvalBinding) { approval in
             ApprovalView(request: approval)
                 .interactiveDismissDisabled()
@@ -42,8 +43,10 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $model.showRecorder) { RecordingModeView().environment(model) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.foreground() }
+            if phase == .active { model.foreground(); Appearance.apply(appearance) }
         }
+        .onAppear { Appearance.apply(appearance) }
+        .onChange(of: appearance) { _, value in Appearance.apply(value) }
         .onChange(of: recorder.state.isActive) { _, active in
             if active { model.showRecorder = true }
         }
@@ -57,6 +60,11 @@ struct RootView: View {
                 // From the widget: start recording and show the recorder.
                 model.showRecorder = true
                 if !recorder.state.isActive { Task { try? await recorder.start() } }
+            #if targetEnvironment(macCatalyst)
+            case "import-calls":
+                // From the menu bar recorder: a call was saved.
+                CallImport.importPending()
+            #endif
             case "voice-chat":
                 // From the widget: a new voice chat. A running recording has the microphone, so
                 // it wins and the recorder is shown instead.

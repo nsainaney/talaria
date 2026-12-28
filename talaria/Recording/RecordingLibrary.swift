@@ -37,9 +37,14 @@ final class RecordingLibrary {
     private static let titlesKey = "recordings.titles"
     @ObservationIgnored private var titles: [String: String] = [:]
 
-    /// Documents/Meetings, visible in the Files app.
+    /// Documents/Meetings, visible in the Files app. On the Mac the app is not sandboxed and
+    /// Documents would be the user's own folder, so recordings live in Application Support.
     static func directory() -> URL {
+        #if targetEnvironment(macCatalyst)
+        let dir = URL.applicationSupportDirectory.appendingPathComponent("com.sainaney.talaria/Meetings", isDirectory: true)
+        #else
         let dir = URL.documentsDirectory.appendingPathComponent("Meetings", isDirectory: true)
+        #endif
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

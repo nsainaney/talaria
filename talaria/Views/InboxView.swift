@@ -56,7 +56,7 @@ struct InboxView: View {
         }
         .background(GlassBackground())
         .safeAreaInset(edge: .bottom) { footer }
-        .sheet(isPresented: $showSettings, onDismiss: { Task { await model.connect() } }) { SettingsView() }
+        .sheet(isPresented: $showSettings, onDismiss: { Task { await model.connect() } }) { SettingsView { showSettings = false } }
         .task { library.refresh(keeping: recorder.state.fileName) }
         .onChange(of: recorder.state.phase) { _, _ in library.refresh(keeping: recorder.state.fileName) }
         .onChange(of: expanded) { _, name in if name == nil { PlaybackPlayer.shared.stop() } }

@@ -1,4 +1,33 @@
 import SwiftUI
+import UIKit
+
+/// Light or dark, chosen in Settings; "system" follows the device.
+enum Appearance: String, CaseIterable {
+    case system, light, dark
+
+    static let key = "talaria.appearance"
+
+    var label: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+
+    /// Set on the windows themselves so sheets and covers follow too.
+    @MainActor static func apply(_ raw: String) {
+        let style: UIUserInterfaceStyle
+        switch Appearance(rawValue: raw) ?? .system {
+        case .system: style = .unspecified
+        case .light: style = .light
+        case .dark: style = .dark
+        }
+        for scene in UIApplication.shared.connectedScenes {
+            for window in (scene as? UIWindowScene)?.windows ?? [] { window.overrideUserInterfaceStyle = style }
+        }
+    }
+}
 
 /// Glass: a soft tinted background, translucent layers with hairline borders, tight corners,
 /// no drop shadows. Colors carry meaning: accent for chat, red for recording.

@@ -1,4 +1,6 @@
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
+#endif
 import Foundation
 import SwiftUI
 import WidgetKit
@@ -31,6 +33,7 @@ nonisolated struct VoiceChatState: Codable, Equatable, Sendable {
     }
 }
 
+#if !targetEnvironment(macCatalyst)
 /// The Live Activity shown in the Dynamic Island and on the Lock Screen during a voice chat.
 nonisolated struct VoiceChatActivityAttributes: ActivityAttributes {
     nonisolated struct ContentState: Codable, Hashable {
@@ -40,6 +43,7 @@ nonisolated struct VoiceChatActivityAttributes: ActivityAttributes {
 
     var startedAt: Date
 }
+#endif
 
 /// Icons, colors and words for a voice chat's phases, shared by the app, the widget and the Live Activity.
 nonisolated enum VoiceChatStyle {

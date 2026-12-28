@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Granted by Talaria.provisionprofile; the Keychain refuses to store anything without them. -->
+	<key>com.apple.application-identifier</key>
+	<string>BF583KFN69.com.sainaney.talaria</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>BF583KFN69</string>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>BF583KFN69.com.sainaney.talaria</string>
+	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.sainaney.talaria.shared</string>
+	</array>
+	<!-- Hardened runtime: what the app may ask the user for. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+</dict>
+</plist>
